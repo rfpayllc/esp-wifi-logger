@@ -234,9 +234,10 @@ bool is_network_logging_allowed_here()
 		return false;
 
 	// optional...ish? skip some tasks that might cause threading/contention issues if they call for logs while we're logging (like LWIP etc)
-	// for instance: "tiT" is LWIP stack. we don't want logging stuff from the TCP/IP stack caused by message from inside our sendto()
+	// skip lwIP's own task: we don't want to log what the TCP/IP stack logs because of our own sendto()
+	// ESP-IDF v5 names that task "tiT", v6 names it "tcpip"
 	const char *cur_task = pcTaskGetName(xTaskGetCurrentTaskHandle());
-	if (strcmp(cur_task, "tiT") == 0)
+	if (strcmp(cur_task, "tiT") == 0 || strcmp(cur_task, "tcpip") == 0)
 		return false;
 
 	return true;
